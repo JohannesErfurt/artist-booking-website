@@ -278,6 +278,10 @@ GDPR review findings (technical):
 - lint, typecheck, format:check, test (19 tests) and build pass on 2026-12-22.
 - `NEXT_PUBLIC_SITE_URL` must be `https://quetschenhannes.de` in Vercel; the local value is `http://localhost:3000`.
 - `quetschenhannes.de` and `quetschen-hannes.de` still show the Porkbun parking page. When changing DNS, keep the Resend records.
+- 2026-12-22: Vercel project `artist-booking-website` created (root directory `frontend`, all nine variables set for Production only) and deployed to https://artist-booking-website.vercel.app. All public routes return 200, `/api/keep-alive` returns 401 without the secret, and an empty booking returns 400.
+- Server functions are pinned to Frankfurt (`regions: ["fra1"]` in `frontend/vercel.json`), close to the Supabase database. The first deployment ran them in Washington, D.C.
+- Vercel marks cron jobs as legacy in favour of "Schedules"; migrate the keep-alive job at some point.
+- Still open: domain and DNS, a real booking with email and Turnstile on the production domain, and a first run of the keep-alive job.
 
 ## Dependency Audit Notes
 
