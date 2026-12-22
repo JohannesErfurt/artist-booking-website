@@ -6,7 +6,7 @@ This file is the live state tracker for loop engineering. The agent should updat
 
 - Overall status: `DEPLOYED` (https://quetschen-hannes.de)
 - Current phase: `Production verification`
-- Current task: `Confirm that a live booking is stored in Supabase`
+- Current task: `Observe the first scheduled keep-alive run`
 - Last updated: `2026-12-22`
 - Repository layout: application code lives in `frontend/`
 
@@ -281,7 +281,8 @@ GDPR review findings (technical):
 - Vercel marks cron jobs as legacy in favour of "Schedules"; migrate the keep-alive job at some point.
 - 2026-12-22, verified on the live domain: HTTPS and all redirects work; sitemap and Open Graph links use the main address; a booking by the owner passed Turnstile and the email arrived; requests without a token and with a forged token were rejected (HTTP 400).
 - 2026-12-22: Supabase had paused the inactive project, so that booking was delivered by email only (the fallback worked). The project was resumed; URL and keys are unchanged and the table is intact (3 rows).
-- Still open: a live booking that is stored in Supabase, and a first scheduled run of the keep-alive job.
+- 2026-12-22: after the project was resumed, a second live booking by the owner was stored in Supabase (4 rows, all fields filled).
+- Still open: a first scheduled run of the keep-alive job.
 
 ## Dependency Audit Notes
 
@@ -305,8 +306,7 @@ Remaining `npm audit` findings after the 2026-10-03 non-breaking fix (9: 3 moder
 
 ## Next Suggested Tasks
 
-1. Human owner: submit another live test booking; then check that it is stored in Supabase
-2. Check in the Vercel logs that the keep-alive job ran (daily at 05:00 UTC)
-3. Human owner: have the artist review the texts in `frontend/content/site.ts`, confirm media rights, and supply more photos and real testimonials
-4. Human owner: have the legal texts checked and accept the providers' data processing agreements
-5. Human owner: ask Vercel support whether the site is allowed on the Hobby plan
+1. Check in the Vercel logs that the keep-alive job ran (daily at 05:00 UTC)
+2. Human owner: have the artist review the texts in `frontend/content/site.ts`, confirm media rights, and supply more photos and real testimonials
+3. Human owner: have the legal texts checked and accept the providers' data processing agreements
+4. Human owner: ask Vercel support whether the site is allowed on the Hobby plan

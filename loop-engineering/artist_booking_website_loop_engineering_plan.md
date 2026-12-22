@@ -413,7 +413,7 @@ The coding agent should follow these rules while working through the MVP.
 - [x] HTTPS works
 - [ ] Real artist content is published
 - [ ] Real images and videos are published
-- [ ] Booking form stores requests
+- [x] Booking form stores requests
 - [ ] Artist receives booking notifications
 - [x] Spam protection is active
 - [x] SEO basics are live
