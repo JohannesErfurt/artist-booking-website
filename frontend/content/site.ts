@@ -77,17 +77,9 @@ export const bookingSteps = [
   },
 ];
 
-// TODO: PLACEHOLDER – invented example text to preview the layout only.
-// Replace with real, approved quotes (or empty the list) before launch.
-export const testimonials: Testimonial[] = [
-  {
-    id: "placeholder-1",
-    quote:
-      "Hannes hat unsere Feier mit seinem Akkordeon zu etwas ganz Besonderem gemacht. Alle haben mitgesungen und gelacht – genau so hatten wir es uns gewünscht!",
-    attribution: "Beispiel-Kundin (Platzhalter)",
-    role: "Beispiel: 60. Geburtstag",
-  },
-];
+// Add only real quotes that the customer has approved for publication. The
+// homepage section stays hidden while this list is empty.
+export const testimonials: Testimonial[] = [];
 
 export const galleryImages = [
   {

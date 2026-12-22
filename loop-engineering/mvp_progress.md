@@ -7,7 +7,7 @@ This file is the live state tracker for loop engineering. The agent should updat
 - Overall status: `LOCAL_MVP_DONE`
 - Current phase: `11. Local Verification`
 - Current task: `Complete — awaiting human inputs for Integration MVP`
-- Last updated: `2026-10-03`
+- Last updated: `2026-12-22`
 - Repository layout: application code lives in `frontend/`
 
 ## Local MVP Definition of Done
@@ -186,7 +186,7 @@ Section 3 of the MVP plan was filled with real content for "Quetschen-Hannes" (H
 - Videos: YouTube IDs `-N4YfuetieY` (artist's own channel) and `Nzw2xUSu64c` (channel "Wir lieben Köpenick") from `data/youtube-links.txt`.
 - Contact details: phone and email as printed on the flyer.
 - Biography sources: schauspielervideos.de, neuestheater-hannover.de, neidig.org (via search summary), stadtleben.de event listing.
-- Testimonials: one invented placeholder (labelled "Beispiel-Kundin (Platzhalter)") was added on 2026-10-03 at the owner's request to preview the layout. It must be replaced with a real, approved quote or removed before launch. The homepage section renders only when `testimonials` is non-empty.
+- Testimonials: one invented placeholder (labelled "Beispiel-Kundin (Platzhalter)") was added on 2026-10-03 at the owner's request to preview the layout. Removed on 2026-12-22 before deployment; add only real, approved quotes. The homepage section renders only when `testimonials` is non-empty.
 - UI strings on public pages, navigation, footer, booking form and validation messages were translated to German; `<html lang>` is `de`.
 - Impressum and Privacy pages were also translated to German (section 10, see Legal Pages and GDPR Review).
 
@@ -270,6 +270,14 @@ GDPR review findings (technical):
 - Optimized images are cached for 31 days (`minimumCacheTTL`).
 - Removed the three unused placeholder SVGs and the Unsplash remote pattern.
 - Not improvable in code: the photo itself is a photograph of a printed flyer. Better source photos remain a human input.
+
+## Deployment Preparation (2026-12-22)
+
+- The owner chose Vercel's free Hobby plan. Its terms allow only "personal or non-commercial use", and this site advertises paid performances, so Vercel may object or disable the project. Asking Vercel support is recommended; the fallback is Vercel Pro or another host.
+- The invented placeholder testimonial was removed, so the homepage section is hidden.
+- lint, typecheck, format:check, test (19 tests) and build pass on 2026-12-22.
+- `NEXT_PUBLIC_SITE_URL` must be `https://quetschenhannes.de` in Vercel; the local value is `http://localhost:3000`.
+- `quetschenhannes.de` and `quetschen-hannes.de` still show the Porkbun parking page. When changing DNS, keep the Resend records.
 
 ## Dependency Audit Notes
 
