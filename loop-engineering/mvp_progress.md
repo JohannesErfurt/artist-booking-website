@@ -217,7 +217,7 @@ Section 3 of the MVP plan was filled with real content for "Quetschen-Hannes" (H
 - 2026-10-03: the owner created the Supabase project (Frankfurt, Data API on, automatic table exposure off, automatic RLS on) and applied the script. Because automatic exposure is off, the script also grants the table to `service_role`.
 - Verified: a booking submitted through the local form was stored (1 row, status `new`), read back with the secret server key. Not verified: that the publishable key is actually denied access.
 - Saving failures are now logged with the database error, and the visitor sees a German error message.
-- Two follow-up tasks were added on 2026-10-03 (tracked here; they are not listed in the MVP plan file): a daily keep-alive job against Supabase's free-plan pausing, and sending the notification email even when the database is unavailable.
+- Two follow-up tasks were added to section 5 of the MVP plan (`docs/artist_booking_website_mvp_plan.md`) on 2026-10-03 (current status: see Free-Plan Reliability): a daily keep-alive job against Supabase's free-plan pausing, and sending the notification email even when the database is unavailable.
 
 ## Free-Plan Reliability (2026-10-03)
 
