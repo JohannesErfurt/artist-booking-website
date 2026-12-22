@@ -37,7 +37,7 @@ This file is the live state tracker for loop engineering. The agent should updat
 - [x] Booking notification emails are received by the configured recipient (local test, Resend test sender)
 - [x] Cloudflare Turnstile keys are configured (local env so far)
 - [x] Turnstile verification rejects invalid submissions (verified locally with the real keys; production still to be checked after deployment)
-- [ ] Integration verification results are recorded in `loop-engineering/mvp_progress.md`
+- [x] Integration verification results are recorded in `loop-engineering/mvp_progress.md`
 
 ## Completed Tasks
 
@@ -104,7 +104,7 @@ This file is the live state tracker for loop engineering. The agent should updat
 
 ## In Progress
 
-- [ ] None
+- [ ] Keep-alive job (`IN_PROGRESS`): locally verified; takes effect only after Vercel deployment with `CRON_SECRET`; see Free-Plan Reliability
 
 ## Blocked Tasks
 
@@ -188,7 +188,7 @@ Section 3 of the MVP plan was filled with real content for "Quetschen-Hannes" (H
 - Biography sources: schauspielervideos.de, neuestheater-hannover.de, neidig.org (via search summary), stadtleben.de event listing.
 - Testimonials: one invented placeholder (labelled "Beispiel-Kundin (Platzhalter)") was added on 2026-10-03 at the owner's request to preview the layout. It must be replaced with a real, approved quote or removed before launch. The homepage section renders only when `testimonials` is non-empty.
 - UI strings on public pages, navigation, footer, booking form and validation messages were translated to German; `<html lang>` is `de`.
-- Not changed: Impressum and Privacy pages still contain English placeholder text (section 10).
+- Impressum and Privacy pages were also translated to German (section 10, see Legal Pages and GDPR Review).
 
 ## Design and UX Update (2026-10-03)
 
@@ -217,7 +217,7 @@ Section 3 of the MVP plan was filled with real content for "Quetschen-Hannes" (H
 - 2026-10-03: the owner created the Supabase project (Frankfurt, Data API on, automatic table exposure off, automatic RLS on) and applied the script. Because automatic exposure is off, the script also grants the table to `service_role`.
 - Verified: a booking submitted through the local form was stored (1 row, status `new`), read back with the secret server key. Not verified: that the publishable key is actually denied access.
 - Saving failures are now logged with the database error, and the visitor sees a German error message.
-- Two follow-up tasks were added to section 5 of the MVP plan (2026-10-03, `TODO`): a daily keep-alive job against Supabase's free-plan pausing, and sending the notification email even when the database is unavailable.
+- Two follow-up tasks were added on 2026-10-03 (tracked here; they are not listed in the MVP plan file): a daily keep-alive job against Supabase's free-plan pausing, and sending the notification email even when the database is unavailable.
 
 ## Free-Plan Reliability (2026-10-03)
 
@@ -232,7 +232,7 @@ Section 3 of the MVP plan was filled with real content for "Quetschen-Hannes" (H
 - Messages are German; the English "Turnstile is disabled" note on the form was removed.
 - Verified with Cloudflare's public test keys (always-pass) in a temporary production build on port 3001: widget renders once and yields a token, a browser submission succeeds, an API call without a token returns HTTP 400. Not verified: a rejected token (always-fail test secret) and the owner's real keys.
 - 2026-10-03: the owner created the Turnstile widget (Managed mode; hostnames `quetschenhannes.de`, `quetschen-hannes.de`, `localhost`) and set both keys in `frontend/.env.local`. Verified on the dev server with the real keys: the widget shows success, a real form submission went through and the notification email arrived, a request without a token and a request with a forged token were both rejected with HTTP 400.
-- Still open: the two keys in Vercel's environment variables at deployment, and mentioning Turnstile in the privacy policy.
+- Still open: the two keys in Vercel's environment variables at deployment. Turnstile is already described in the privacy policy (section 5, "Spam-Schutz").
 
 ## Legal Pages and GDPR Review (2026-10-03)
 
