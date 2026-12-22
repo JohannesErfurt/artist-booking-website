@@ -397,14 +397,14 @@ The coding agent should follow these rules while working through the MVP.
 
 ## Integration MVP Complete
 
-- [ ] Supabase project exists and environment variables are configured
-- [ ] `booking_requests` schema has been applied and verified
-- [ ] Booking form stores valid requests in Supabase
-- [ ] Resend account and verified sender are configured
-- [ ] Artist receives booking notification emails from real submissions
-- [ ] Cloudflare Turnstile keys are configured
-- [ ] Turnstile verification rejects invalid production submissions
-- [ ] Integration verification results are recorded in `loop-engineering/mvp_progress.md`
+- [x] Supabase project exists and environment variables are configured (local env; production open)
+- [x] `booking_requests` schema has been applied and verified
+- [x] Booking form stores valid requests in Supabase
+- [x] Resend account and verified sender are configured (local env; production key open)
+- [x] Artist receives booking notification emails from real submissions (local test)
+- [x] Cloudflare Turnstile keys are configured (local env; production keys open)
+- [ ] Turnstile verification rejects invalid production submissions (verified locally; production check after deployment)
+- [x] Integration verification results are recorded in `loop-engineering/mvp_progress.md`
 
 ## Production MVP Complete
 
