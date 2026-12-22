@@ -5,9 +5,12 @@ import { getSupabaseClient } from "@/lib/server/supabase";
 // Never cache: the point is to reach the database on every call.
 export const dynamic = "force-dynamic";
 
+// Supabase describes "a few" database requests per day as enough activity, and
+// Vercel's free plan allows only one run per day, so each run sends several.
+const QUERIES_PER_RUN = 5;
+
 // Called once a day by Vercel Cron (see vercel.json). Free Supabase projects
-// are paused after about a week without activity; a small daily query
-// prevents that.
+// are paused after about a week without sufficient activity.
 export async function GET(request: Request) {
   const env = getServerEnv();
 
@@ -32,14 +35,16 @@ export async function GET(request: Request) {
     );
   }
 
-  const { error } = await client
-    .from("booking_requests")
-    .select("id", { count: "exact", head: true });
+  for (let i = 0; i < QUERIES_PER_RUN; i++) {
+    const { error } = await client
+      .from("booking_requests")
+      .select("id", { count: "exact", head: true });
 
-  if (error) {
-    console.error(`[keep-alive] Supabase query FAILED: ${error.message}`);
+    if (error) {
+      console.error(`[keep-alive] Supabase query FAILED: ${error.message}`);
 
-    return NextResponse.json({ ok: false }, { status: 500 });
+      return NextResponse.json({ ok: false }, { status: 500 });
+    }
   }
 
   return NextResponse.json({ ok: true });

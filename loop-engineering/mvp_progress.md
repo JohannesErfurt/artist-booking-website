@@ -4,9 +4,9 @@ This file is the live state tracker for loop engineering. The agent should updat
 
 ## Current Status
 
-- Overall status: `LOCAL_MVP_DONE`
-- Current phase: `11. Local Verification`
-- Current task: `Complete — awaiting human inputs for Integration MVP`
+- Overall status: `DEPLOYED` (https://quetschen-hannes.de)
+- Current phase: `Production verification`
+- Current task: `Confirm that a live booking is stored in Supabase`
 - Last updated: `2026-12-22`
 - Repository layout: application code lives in `frontend/`
 
@@ -104,18 +104,15 @@ This file is the live state tracker for loop engineering. The agent should updat
 
 ## In Progress
 
-- [ ] Keep-alive job (`IN_PROGRESS`): locally verified; takes effect only after Vercel deployment with `CRON_SECRET`; see Free-Plan Reliability
+- [ ] Keep-alive job (`IN_PROGRESS`): deployed with `CRON_SECRET`; the first scheduled run still has to be observed; see Free-Plan Reliability
 
 ## Blocked Tasks
 
 | Task                               | Required Input or Condition                                    | Owner       | Date       | Next Action                                                                      |
 | ---------------------------------- | -------------------------------------------------------------- | ----------- | ---------- | -------------------------------------------------------------------------------- |
-| Resend production key              | Separate production API key and env vars in Vercel             | Human owner | 2026-10-03 | Create key at deployment and set production env vars                             |
-| Turnstile production keys          | Turnstile keys in Vercel env vars                              | Human owner | 2026-10-03 | Add both keys at deployment and re-test on the live site                         |
 | Artist content approval            | Artist sign-off on the German texts researched on 2026-10-03; real testimonials | Human owner | 2026-10-03 | Review `frontend/content/site.ts`; add testimonials when available |
 | Media rights and more photos       | Rights confirmation for the flyer photo and the third-party video; more and higher-quality photos | Human owner | 2026-10-03 | Confirm rights; add photos to `frontend/public/images/` |
-| Legal details and approval         | Postal address, VAT ID, photo credit; legal check of the texts | Human owner | 2026-10-03 | Fill `frontend/content/legal.ts`; have the texts checked                         |
-| Production deployment              | Vercel, domain, DNS, production secrets                        | Human owner | 2026-07-13 | Connect repo to Vercel and configure deployment                                  |
+| Legal approval                     | Legal check of the texts; data processing agreements; retention period; confirm the controller | Human owner | 2026-10-03 | Have the texts checked; accept the agreements of Vercel, Supabase, Resend and Cloudflare |
 
 ## Assumptions
 
@@ -222,7 +219,7 @@ Section 3 of the MVP plan was filled with real content for "Quetschen-Hannes" (H
 ## Free-Plan Reliability (2026-10-03)
 
 - DONE: if saving to Supabase fails, the booking is still delivered by email (`storage: "email-only"`). The email then carries a notice that it is the only record. The visitor sees an error only when database and email both fail. Covered by unit tests with mocked database and email; not tested against a really paused project.
-- IN_PROGRESS: keep-alive job. `GET /api/keep-alive` runs a minimal query against `booking_requests`, and `frontend/vercel.json` schedules it daily at 05:00 UTC. Verified locally (HTTP 200). It only takes effect after deployment to Vercel with `CRON_SECRET` set; without the secret the endpoint returns 401 in production. Whether one read query per day is enough to prevent pausing still has to be observed after launch.
+- IN_PROGRESS: keep-alive job. `GET /api/keep-alive` runs a minimal query against `booking_requests`, and `frontend/vercel.json` schedules it daily at 05:00 UTC. Verified locally (HTTP 200). It only takes effect after deployment to Vercel with `CRON_SECRET` set; without the secret the endpoint returns 401 in production. Since 2026-12-22 it is deployed and sends five queries per run, because Supabase describes "a few" requests per day as sufficient. Whether that prevents pausing still has to be observed.
 
 ## Turnstile Preparation (2026-10-03)
 
@@ -276,12 +273,15 @@ GDPR review findings (technical):
 - The owner chose Vercel's free Hobby plan. Its terms allow only "personal or non-commercial use", and this site advertises paid performances, so Vercel may object or disable the project. Asking Vercel support is recommended; the fallback is Vercel Pro or another host.
 - The invented placeholder testimonial was removed, so the homepage section is hidden.
 - lint, typecheck, format:check, test (19 tests) and build pass on 2026-12-22.
-- `NEXT_PUBLIC_SITE_URL` must be `https://quetschenhannes.de` in Vercel; the local value is `http://localhost:3000`.
-- `quetschenhannes.de` and `quetschen-hannes.de` still show the Porkbun parking page. When changing DNS, keep the Resend records.
+- After the keep-alive change (five queries per run, new test file): lint, typecheck, format:check, test (22 tests) and build pass on 2026-12-22.
+- `NEXT_PUBLIC_SITE_URL` is `https://quetschen-hannes.de` in Vercel (type "Config", because Vercel rejects public variables of type "Secret"); the local value is `http://localhost:3000`.
+- Main address is `quetschen-hannes.de`. `www.quetschen-hannes.de`, `quetschenhannes.de` and `www.quetschenhannes.de` redirect to it (308). DNS at Porkbun: A `216.198.79.1` for both domains, CNAME `www` to `0d4712efc241682a.vercel-dns-017.com`. The previous values were ALIAS and wildcard CNAME to `pixie.porkbun.com`. The Resend records on `quetschenhannes.de` must stay; emails are still sent from that domain.
 - 2026-12-22: Vercel project `artist-booking-website` created (root directory `frontend`, all nine variables set for Production only) and deployed to https://artist-booking-website.vercel.app. All public routes return 200, `/api/keep-alive` returns 401 without the secret, and an empty booking returns 400.
 - Server functions are pinned to Frankfurt (`regions: ["fra1"]` in `frontend/vercel.json`), close to the Supabase database. The first deployment ran them in Washington, D.C.
 - Vercel marks cron jobs as legacy in favour of "Schedules"; migrate the keep-alive job at some point.
-- Still open: domain and DNS, a real booking with email and Turnstile on the production domain, and a first run of the keep-alive job.
+- 2026-12-22, verified on the live domain: HTTPS and all redirects work; sitemap and Open Graph links use the main address; a booking by the owner passed Turnstile and the email arrived; requests without a token and with a forged token were rejected (HTTP 400).
+- 2026-12-22: Supabase had paused the inactive project, so that booking was delivered by email only (the fallback worked). The project was resumed; URL and keys are unchanged and the table is intact (3 rows).
+- Still open: a live booking that is stored in Supabase, and a first scheduled run of the keep-alive job.
 
 ## Dependency Audit Notes
 
@@ -305,8 +305,8 @@ Remaining `npm audit` findings after the 2026-10-03 non-breaking fix (9: 3 moder
 
 ## Next Suggested Tasks
 
-1. Human owner: put the Supabase and Resend values into the production environment (Vercel) at deployment
-2. Human owner: add the Resend, Supabase, Turnstile and `CRON_SECRET` values to Vercel at deployment
+1. Human owner: submit another live test booking; then check that it is stored in Supabase
+2. Check in the Vercel logs that the keep-alive job ran (daily at 05:00 UTC)
 3. Human owner: have the artist review the texts in `frontend/content/site.ts`, confirm media rights, and supply more photos and real testimonials
-4. Human owner: supply the missing legal details for `frontend/content/legal.ts` and have the legal texts checked
-5. Human owner: deploy to Vercel and configure production domain
+4. Human owner: have the legal texts checked and accept the providers' data processing agreements
+5. Human owner: ask Vercel support whether the site is allowed on the Hobby plan

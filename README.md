@@ -7,7 +7,7 @@
 
 This repository contains the first production-minded iteration of an artist portfolio and booking site. It brings together an expressive public-facing website, a validated booking flow, and integration points for Supabase, Resend, and Cloudflare Turnstile.
 
-The local MVP is complete. Final artist content, production credentials, legal copy, media rights, and deployment are intentionally still open so they can be supplied and reviewed by the site owner.
+The site is live at [quetschen-hannes.de](https://quetschen-hannes.de). Artist approval, media rights, and a legal review of the texts are still open.
 
 ![Artist booking workflow](docs/assets/booking-workflow.svg)
 
@@ -114,9 +114,9 @@ See `docs/verification.md` and `docs/manual_qa.md` for full verification guidanc
 
 - [ ] Add the final artist name, biography, services, testimonials, and contact details.
 - [ ] Replace placeholder images/videos and confirm media rights.
-- [ ] Configure Supabase, Resend, and Turnstile credentials.
+- [x] Configure Supabase, Resend, and Turnstile credentials.
 - [ ] Review and approve the Impressum and Privacy Policy.
-- [ ] Connect Vercel, domain, DNS, and production environment variables.
+- [x] Connect Vercel, domain, DNS, and production environment variables.
 
 See [`loop-engineering/mvp_progress.md`](loop-engineering/mvp_progress.md) for the live status and [`loop-engineering/human_inputs_needed.md`](loop-engineering/human_inputs_needed.md) for the handoff checklist.
 

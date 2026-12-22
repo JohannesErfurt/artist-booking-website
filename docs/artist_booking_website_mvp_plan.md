@@ -195,7 +195,7 @@ Free Supabase projects are paused after about a week without activity.
 
 ## Secrets
 
-- [ ] Store secrets in Vercel environment variables
+- [x] Store secrets in Vercel environment variables
 - [x] Verify secrets are not committed
 
 ---
@@ -249,15 +249,15 @@ Germany / EU:
 
 ## Vercel
 
-- [ ] Deploy application
-- [ ] Configure environment variables
-- [ ] Connect GitHub repository
+- [x] Deploy application
+- [x] Configure environment variables
+- [x] Connect GitHub repository
 
 ## Domain
 
-- [ ] Purchase domain
-- [ ] Configure DNS
-- [ ] Enable HTTPS
+- [x] Purchase domain
+- [x] Configure DNS
+- [x] Enable HTTPS
 
 ---
 
