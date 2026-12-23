@@ -302,6 +302,14 @@ Status: `DONE`
 - Unsent form input is kept in `sessionStorage` (`frontend/lib/booking-draft.ts`) until the request is sent or the tab is closed. The Turnstile token is left out. The privacy policy (section 4) mentions it.
 - Checked in the browser: all fields survive a visit to the privacy page and a reload.
 
+## Business Cards (2026-12-23)
+
+- Print files in `print/visitenkarte/`: single card 85 × 55 mm and large card 170 × 110 mm (both with 3 mm bleed), plus duplex A4 sheets with 10 and 2 cards.
+- The QR code points to `https://quetschen-hannes.de` and was decoded successfully from the rendered cards.
+- Fronts on the A4 sheets have white gaps between the cards so the cutting edge is visible; the backs run through to hide a small duplex offset. Not yet confirmed with a new test print.
+- The PDFs are rendered from the HTML files of the same folder with headless Edge.
+- Open: confirm the photo rights for printed use.
+
 ## Dependency Audit Notes
 
 Remaining `npm audit` findings after the 2026-10-03 non-breaking fix (9: 3 moderate, 6 high). All require `npm audit fix --force` and were intentionally left:
