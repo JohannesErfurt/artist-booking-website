@@ -6,7 +6,7 @@ This file is the live state tracker for loop engineering. The agent should updat
 
 - Overall status: `DEPLOYED` (https://quetschen-hannes.de)
 - Current phase: `Production verification`
-- Current task: `Observe the first scheduled keep-alive run`
+- Current task: `Awaiting human inputs`
 - Last updated: `2026-12-22`
 - Repository layout: application code lives in `frontend/`
 
@@ -104,7 +104,7 @@ This file is the live state tracker for loop engineering. The agent should updat
 
 ## In Progress
 
-- [ ] Keep-alive job (`IN_PROGRESS`): deployed with `CRON_SECRET`; the first scheduled run still has to be observed; see Free-Plan Reliability
+- [ ] Keep-alive job (`IN_PROGRESS`): deployed with `CRON_SECRET`; first scheduled run succeeded on 2026-12-23; whether it prevents pausing still has to be observed; see Free-Plan Reliability
 
 ## Blocked Tasks
 
@@ -282,11 +282,12 @@ GDPR review findings (technical):
 - 2026-12-22, verified on the live domain: HTTPS and all redirects work; sitemap and Open Graph links use the main address; a booking by the owner passed Turnstile and the email arrived; requests without a token and with a forged token were rejected (HTTP 400).
 - 2026-12-22: Supabase had paused the inactive project, so that booking was delivered by email only (the fallback worked). The project was resumed; URL and keys are unchanged and the table is intact (3 rows).
 - 2026-12-22: after the project was resumed, a second live booking by the owner was stored in Supabase (4 rows, all fields filled).
-- Still open: a first scheduled run of the keep-alive job.
+- 2026-12-23: first scheduled run of the keep-alive job succeeded at 05:46 UTC: five requests with status 200 in the Supabase API logs (checked in a separate session; Vercel shows no invocation count).
+- Still open: whether five queries per day prevent pausing.
 
 ## Copy of the Request for the Visitor (2026-12-23)
 
-Status: `IN_PROGRESS` — implemented and checked locally; a real copy email still has to be tested.
+Status: `DONE` — on 2026-12-23 the owner confirmed that a live test request delivered both the notification and the copy.
 
 - Optional checkbox in the booking form (`send_copy`, off by default, not stored in the database).
 - The copy is sent only after the request was stored or emailed to the artist. A failed copy does not fail the request; the visitor is told.
@@ -323,7 +324,6 @@ Remaining `npm audit` findings after the 2026-10-03 non-breaking fix (9: 3 moder
 
 ## Next Suggested Tasks
 
-1. Check in the Vercel logs that the keep-alive job ran (daily at 05:00 UTC)
-2. Human owner: have the artist review the texts in `frontend/content/site.ts`, confirm media rights, and supply more photos and real testimonials
-3. Human owner: have the legal texts checked and accept the providers' data processing agreements
-4. Human owner: ask Vercel support whether the site is allowed on the Hobby plan
+1. Human owner: have the artist review the texts in `frontend/content/site.ts`, confirm media rights, and supply more photos and real testimonials
+2. Human owner: have the legal texts checked and accept the providers' data processing agreements
+3. Human owner: ask Vercel support whether the site is allowed on the Hobby plan
