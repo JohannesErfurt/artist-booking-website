@@ -1,19 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BookingRequestInput } from "@/content/types";
 
-const { insertMock, sendMock, saveLocallyMock, hasSupabaseConfigMock } =
-  vi.hoisted(() => ({
-    insertMock: vi.fn(),
-    sendMock: vi.fn(),
-    saveLocallyMock: vi.fn(),
-    hasSupabaseConfigMock: vi.fn(),
-  }));
+const {
+  insertMock,
+  sendMock,
+  sendCopyMock,
+  saveLocallyMock,
+  hasSupabaseConfigMock,
+} = vi.hoisted(() => ({
+  insertMock: vi.fn(),
+  sendMock: vi.fn(),
+  sendCopyMock: vi.fn(),
+  saveLocallyMock: vi.fn(),
+  hasSupabaseConfigMock: vi.fn(),
+}));
 
 vi.mock("@/lib/server/supabase", () => ({
   insertBookingRequest: insertMock,
 }));
 vi.mock("@/lib/server/resend", () => ({
   sendBookingNotification: sendMock,
+  sendBookingCopy: sendCopyMock,
 }));
 vi.mock("@/lib/server/local-booking-store", () => ({
   saveBookingRequestLocally: saveLocallyMock,
@@ -63,8 +70,10 @@ describe("processBookingSubmission", () => {
         storage: "supabase",
         emailSent: true,
         emailError: null,
+        copySent: null,
       },
     });
+    expect(sendCopyMock).not.toHaveBeenCalled();
     expect(sendMock).toHaveBeenCalledWith(
       expect.objectContaining({ id: "db-id" }),
       { notStored: false },
@@ -105,6 +114,39 @@ describe("processBookingSubmission", () => {
     const result = await processBookingSubmission(input);
 
     expect(result.success).toBe(false);
+  });
+
+  it("sends a copy to the visitor on request", async () => {
+    insertMock.mockResolvedValue({ data: { id: "db-id" }, error: null });
+    sendMock.mockResolvedValue(emailSent);
+    sendCopyMock.mockResolvedValue(emailSent);
+
+    const result = await processBookingSubmission(input, { sendCopy: true });
+
+    expect(result).toMatchObject({ success: true, result: { copySent: true } });
+    expect(sendCopyMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("still succeeds when only the copy fails", async () => {
+    insertMock.mockResolvedValue({ data: { id: "db-id" }, error: null });
+    sendMock.mockResolvedValue(emailSent);
+    sendCopyMock.mockResolvedValue(emailFailed);
+
+    const result = await processBookingSubmission(input, { sendCopy: true });
+
+    expect(result).toMatchObject({
+      success: true,
+      result: { emailSent: true, copySent: false },
+    });
+  });
+
+  it("sends no copy when the request was lost", async () => {
+    insertMock.mockResolvedValue({ data: null, error: "project paused" });
+    sendMock.mockResolvedValue(emailFailed);
+
+    await processBookingSubmission(input, { sendCopy: true });
+
+    expect(sendCopyMock).not.toHaveBeenCalled();
   });
 
   it("uses the local store when Supabase is not configured", async () => {

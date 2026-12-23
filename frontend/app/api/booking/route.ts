@@ -70,7 +70,9 @@ export async function POST(request: Request) {
     message: sanitized.message,
   };
 
-  const result = await processBookingSubmission(bookingInput);
+  const result = await processBookingSubmission(bookingInput, {
+    sendCopy: parsed.data.send_copy,
+  });
 
   if (!result.success) {
     return NextResponse.json(
@@ -88,5 +90,6 @@ export async function POST(request: Request) {
     bookingId: result.result.bookingId,
     storage: result.result.storage,
     emailSent: result.result.emailSent,
+    copySent: result.result.copySent,
   });
 }

@@ -1,8 +1,8 @@
 import { randomUUID } from "crypto";
-import type { BookingRequestInput } from "@/content/types";
+import type { BookingRequest, BookingRequestInput } from "@/content/types";
 import { hasSupabaseConfig } from "@/lib/env";
 import { saveBookingRequestLocally } from "@/lib/server/local-booking-store";
-import { sendBookingNotification } from "@/lib/server/resend";
+import { sendBookingCopy, sendBookingNotification } from "@/lib/server/resend";
 import { insertBookingRequest } from "@/lib/server/supabase";
 
 export type BookingSubmissionResult = {
@@ -12,6 +12,8 @@ export type BookingSubmissionResult = {
   storage: "supabase" | "local" | "email-only";
   emailSent: boolean;
   emailError: string | null;
+  // null: the visitor did not ask for a copy.
+  copySent: boolean | null;
 };
 
 const SAVE_FAILED_MESSAGE =
@@ -19,6 +21,7 @@ const SAVE_FAILED_MESSAGE =
 
 export async function processBookingSubmission(
   input: BookingRequestInput,
+  { sendCopy = false }: { sendCopy?: boolean } = {},
 ): Promise<
   | { success: true; result: BookingSubmissionResult }
   | { success: false; error: string }
@@ -42,20 +45,21 @@ export async function processBookingSubmission(
       storage = "supabase";
     }
   } else {
-    const booking = await saveBookingRequestLocally(input);
-    bookingId = booking.id;
+    const saved = await saveBookingRequestLocally(input);
+    bookingId = saved.id;
     storage = "local";
   }
 
-  const emailResult = await sendBookingNotification(
-    {
-      id: bookingId,
-      created_at: new Date().toISOString(),
-      status: "new",
-      ...input,
-    },
-    { notStored: storage === "email-only" },
-  );
+  const booking: BookingRequest = {
+    id: bookingId,
+    created_at: new Date().toISOString(),
+    status: "new",
+    ...input,
+  };
+
+  const emailResult = await sendBookingNotification(booking, {
+    notStored: storage === "email-only",
+  });
 
   // No personal data is logged, only the booking id.
   if (emailResult.skipped) {
@@ -84,6 +88,21 @@ export async function processBookingSubmission(
     );
   }
 
+  // Only after the request itself was delivered: a copy must not suggest that
+  // a lost request arrived. A failed copy does not fail the request.
+  let copySent: boolean | null = null;
+
+  if (sendCopy) {
+    const copyResult = await sendBookingCopy(booking);
+    copySent = copyResult.success;
+
+    if (!copyResult.success) {
+      console.error(
+        `[booking] Copy for the visitor FAILED for booking ${bookingId}: ${copyResult.error}`,
+      );
+    }
+  }
+
   return {
     success: true,
     result: {
@@ -91,6 +110,7 @@ export async function processBookingSubmission(
       storage,
       emailSent: emailResult.success,
       emailError: emailResult.error,
+      copySent,
     },
   };
 }

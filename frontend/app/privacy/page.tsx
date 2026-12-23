@@ -82,6 +82,13 @@ export default function PrivacyPage() {
             ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen auf deine
             Anfrage hin).
           </p>
+          <p>
+            Damit deine Eingaben beim Wechsel auf eine andere Seite nicht
+            verloren gehen, werden sie vor dem Absenden in deinem Browser
+            zwischengespeichert. Dieser Entwurf wird nicht an mich übertragen.
+            Er wird gelöscht, wenn du die Anfrage absendest oder den Tab
+            schließt (§ 25 Abs. 2 Nr. 2 TDDDG).
+          </p>
           <h4>Empfänger</h4>
           <ul>
             <li>
@@ -93,6 +100,11 @@ export default function PrivacyPage() {
               <strong>E-Mail-Benachrichtigung:</strong> Die Anfrage wird mir per
               E-Mail zugestellt. Der Versand erfolgt über den Dienst Resend
               (Resend, Inc., USA) aus einer Versandregion in der EU.
+            </li>
+            <li>
+              <strong>Kopie an dich:</strong> Wenn du im Formular die Kopie
+              auswählst, wird deine Anfrage über Resend zusätzlich an die von
+              dir angegebene E-Mail-Adresse gesendet.
             </li>
           </ul>
           <h4>Speicherdauer</h4>

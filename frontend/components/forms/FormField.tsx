@@ -108,3 +108,24 @@ export function TextAreaField({
     </div>
   );
 }
+
+export function CheckboxField({
+  label,
+  id,
+  ...props
+}: Pick<FieldProps, "label" | "id"> & InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <label
+      htmlFor={id}
+      className="text-foreground flex cursor-pointer items-start gap-3 py-2 text-sm font-medium"
+    >
+      <input
+        id={id}
+        type="checkbox"
+        className="accent-brand-700 h-5 w-5 shrink-0 cursor-pointer"
+        {...props}
+      />
+      {label}
+    </label>
+  );
+}

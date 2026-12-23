@@ -42,6 +42,8 @@ export const bookingRequestSchema = z.object({
       "Bitte schreib ein paar Worte zu deiner Feier (mindestens 10 Zeichen).",
     )
     .max(2000, "Die Nachricht darf höchstens 2000 Zeichen lang sein."),
+  // Only controls the confirmation email; it is not stored.
+  send_copy: z.boolean().default(false),
   turnstileToken: z.string().optional(),
 });
 

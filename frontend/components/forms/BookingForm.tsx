@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { eventTypes } from "@/content/site";
 import { Button } from "@/components/ui/Button";
 import {
+  CheckboxField,
   SelectField,
   TextAreaField,
   TextField,
@@ -14,6 +15,11 @@ import {
   bookingRequestSchema,
   type BookingRequestFormData,
 } from "@/lib/validation/booking";
+import {
+  clearBookingDraft,
+  loadBookingDraft,
+  saveBookingDraft,
+} from "@/lib/booking-draft";
 import { getPublicEnv } from "@/lib/env";
 
 type FormErrors = Partial<Record<keyof BookingRequestFormData, string>>;
@@ -27,6 +33,7 @@ const initialValues: BookingRequestFormData = {
   event_type: "Geburtstag",
   guest_count: 1,
   message: "",
+  send_copy: false,
   turnstileToken: undefined,
 };
 
@@ -39,6 +46,7 @@ export function BookingForm() {
   >("idle");
   const { turnstileEnabled } = getPublicEnv();
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const [copySent, setCopySent] = useState<boolean | null>(null);
   const [minDate, setMinDate] = useState<string>();
 
   // Set on the client only: the page is prerendered, so "today" at build
@@ -46,6 +54,20 @@ export function BookingForm() {
   useEffect(() => {
     setMinDate(new Date().toISOString().slice(0, 10));
   }, []);
+
+  // Bring back an unsent request, e.g. after a visit to the privacy page.
+  // After mount only, so the first render matches the prerendered page.
+  useEffect(() => {
+    const draft = loadBookingDraft(initialValues);
+    setValues((current) => ({ ...current, ...draft }));
+  }, []);
+
+  useEffect(() => {
+    // The untouched form must not overwrite a draft before it is restored.
+    if (values !== initialValues) {
+      saveBookingDraft(values);
+    }
+  }, [values]);
 
   function updateField<K extends keyof BookingRequestFormData>(
     key: K,
@@ -102,6 +124,7 @@ export function BookingForm() {
         success?: boolean;
         message?: string;
         errors?: FormErrors;
+        copySent?: boolean | null;
       };
 
       if (!response.ok) {
@@ -116,8 +139,10 @@ export function BookingForm() {
         return;
       }
 
+      setCopySent(payload.copySent ?? null);
       setStatus("success");
       setValues(initialValues);
+      clearBookingDraft();
     } catch {
       setFormError("Netzwerkfehler. Bitte versuche es erneut.");
       setStatus("error");
@@ -135,6 +160,13 @@ export function BookingForm() {
           Vielen Dank! Deine Anfrage ist angekommen – ich melde mich bald bei
           dir.
         </p>
+        {copySent !== null ? (
+          <p className="mt-2 text-sm">
+            {copySent
+              ? "Eine Kopie ist an deine E-Mail-Adresse unterwegs. Schau zur Sicherheit auch im Spam-Ordner nach."
+              : "Nur die Kopie an deine E-Mail-Adresse konnte nicht verschickt werden. Du musst die Anfrage nicht noch einmal senden."}
+          </p>
+        ) : null}
         <Button
           type="button"
           variant="secondary"
@@ -249,6 +281,14 @@ export function BookingForm() {
         value={values.message}
         error={errors.message}
         onChange={(event) => updateField("message", event.target.value)}
+      />
+
+      <CheckboxField
+        id="send_copy"
+        name="send_copy"
+        label="Kopie der Anfrage an meine E-Mail-Adresse senden"
+        checked={values.send_copy}
+        onChange={(event) => updateField("send_copy", event.target.checked)}
       />
 
       <TurnstileWidget

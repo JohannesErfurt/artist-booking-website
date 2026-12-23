@@ -284,6 +284,23 @@ GDPR review findings (technical):
 - 2026-12-22: after the project was resumed, a second live booking by the owner was stored in Supabase (4 rows, all fields filled).
 - Still open: a first scheduled run of the keep-alive job.
 
+## Copy of the Request for the Visitor (2026-12-23)
+
+Status: `IN_PROGRESS` — implemented and checked locally; a real copy email still has to be tested.
+
+- Optional checkbox in the booking form (`send_copy`, off by default, not stored in the database).
+- The copy is sent only after the request was stored or emailed to the artist. A failed copy does not fail the request; the visitor is told.
+- Replies go to the public contact address; the notification inbox is not exposed. The subject contains no visitor input, because anyone can enter a foreign address. Turnstile limits abuse.
+- The privacy policy (section 4) mentions the copy.
+- lint, typecheck, format:check, test and build pass; checkbox checked in the browser at desktop width and without horizontal overflow at 375px.
+
+## Draft of an Unsent Request (2026-12-23)
+
+Status: `DONE`
+
+- Unsent form input is kept in `sessionStorage` (`frontend/lib/booking-draft.ts`) until the request is sent or the tab is closed. The Turnstile token is left out. The privacy policy (section 4) mentions it.
+- Checked in the browser: all fields survive a visit to the privacy page and a reload.
+
 ## Dependency Audit Notes
 
 Remaining `npm audit` findings after the 2026-10-03 non-breaking fix (9: 3 moderate, 6 high). All require `npm audit fix --force` and were intentionally left:

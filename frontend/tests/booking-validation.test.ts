@@ -19,6 +19,14 @@ describe("bookingRequestSchema", () => {
     expect(result.success).toBe(true);
   });
 
+  it("sends no copy unless it was requested", () => {
+    expect(bookingRequestSchema.parse(validPayload).send_copy).toBe(false);
+    expect(
+      bookingRequestSchema.parse({ ...validPayload, send_copy: true })
+        .send_copy,
+    ).toBe(true);
+  });
+
   it("rejects invalid email addresses", () => {
     const result = bookingRequestSchema.safeParse({
       ...validPayload,

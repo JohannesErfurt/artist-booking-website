@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { siteConfig } from "@/content/site";
 import type { BookingRequest } from "@/content/types";
 
 const sendMock = vi.fn();
@@ -9,7 +10,7 @@ vi.mock("resend", () => ({
   },
 }));
 
-import { sendBookingNotification } from "@/lib/server/resend";
+import { sendBookingCopy, sendBookingNotification } from "@/lib/server/resend";
 
 const booking: BookingRequest = {
   id: "test-id",
@@ -60,6 +61,18 @@ describe("sendBookingNotification", () => {
         subject: "Neue Anfrage: Geburtstag am 01.12.2026 (Alex Example)",
       }),
     );
+  });
+
+  it("sends the copy to the visitor without exposing the artist inbox", async () => {
+    sendMock.mockResolvedValue({ data: { id: "email-id" }, error: null });
+
+    await sendBookingCopy(booking);
+
+    const email = sendMock.mock.calls[0][0];
+    expect(email.to).toBe("alex@example.com");
+    expect(email.from).toBe("website@example.com");
+    expect(email.replyTo).toBe(siteConfig.contactEmail);
+    expect(JSON.stringify(email)).not.toContain("artist@example.com");
   });
 
   it("reports an error returned by Resend", async () => {

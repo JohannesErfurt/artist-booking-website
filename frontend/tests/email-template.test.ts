@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { BookingRequest } from "@/content/types";
 import {
+  BOOKING_COPY_SUBJECT,
+  buildBookingCopyHtml,
+  buildBookingCopyText,
   buildBookingNotificationHtml,
   buildBookingNotificationSubject,
   buildBookingNotificationText,
@@ -43,5 +46,23 @@ describe("booking notification email", () => {
     expect(html).toContain("&lt;b&gt;groß&lt;/b&gt;");
     expect(html).not.toContain("<b>groß</b>");
     expect(html).toContain("<br />");
+  });
+});
+
+describe("copy for the visitor", () => {
+  it("contains the request but no visitor input in the subject", () => {
+    const text = buildBookingCopyText(booking);
+
+    expect(text).toContain("Kopie deiner Anfrage");
+    expect(text).toContain("Datum der Feier: 01.12.2026");
+    expect(text).not.toContain("Neue Buchungsanfrage");
+    expect(BOOKING_COPY_SUBJECT).not.toContain(booking.name);
+  });
+
+  it("escapes user input in the HTML version", () => {
+    const html = buildBookingCopyHtml(booking);
+
+    expect(html).toContain("&lt;b&gt;groß&lt;/b&gt;");
+    expect(html).not.toContain("<b>groß</b>");
   });
 });
